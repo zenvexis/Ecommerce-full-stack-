@@ -53,6 +53,7 @@ public class LocationService {
     public Province updateProvince(Long id, Province provinceDetails) {
         Province province = getProvinceById(id);
         province.setName(provinceDetails.getName());
+        province.setCode(provinceDetails.getCode());
         return provinceRepository.save(province);
     }
 
@@ -63,7 +64,7 @@ public class LocationService {
 
     // District CRUD
     public List<District> getAllDistricts() {
-        return districtRepository.findAll();
+        return districtRepository.findAllWithProvince();
     }
 
     public District getDistrictById(Long id) {
@@ -80,6 +81,19 @@ public class LocationService {
         Province province = provinceRepository.findById(district.getProvince().getId())
                 .orElseThrow(() -> new RuntimeException("Province not found"));
         district.setProvince(province);
+        return districtRepository.save(district);
+    }
+
+    @Transactional
+    public District updateDistrict(Long id, District districtDetails) {
+        District district = getDistrictById(id);
+        district.setName(districtDetails.getName());
+        district.setCode(districtDetails.getCode());
+        if (districtDetails.getProvince() != null && districtDetails.getProvince().getId() != null) {
+            Province province = provinceRepository.findById(districtDetails.getProvince().getId())
+                    .orElseThrow(() -> new RuntimeException("Province not found"));
+            district.setProvince(province);
+        }
         return districtRepository.save(district);
     }
 
@@ -110,14 +124,36 @@ public class LocationService {
         return sectorRepository.save(sector);
     }
 
+    @Transactional
+    public Sector updateSector(Long id, Sector sectorDetails) {
+        Sector sector = getSectorById(id);
+        sector.setName(sectorDetails.getName());
+        sector.setCode(sectorDetails.getCode());
+        if (sectorDetails.getDistrict() != null && sectorDetails.getDistrict().getId() != null) {
+            District district = districtRepository.findById(sectorDetails.getDistrict().getId())
+                    .orElseThrow(() -> new RuntimeException("District not found"));
+            sector.setDistrict(district);
+        }
+        return sectorRepository.save(sector);
+    }
+
+    @Transactional
+    public void deleteSector(Long id) {
+        sectorRepository.deleteById(id);
+    }
+
     // Cell CRUD
     public List<Cell> getAllCells() {
-        return cellRepository.findAll();
+        return cellRepository.findAllWithSector();
     }
 
     public Cell getCellById(Long id) {
         return cellRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Cell not found"));
+    }
+
+    public List<Cell> findBySectorCode(String sectorCode) {
+        return cellRepository.findBySectorCode(sectorCode);
     }
 
     @Transactional
@@ -128,14 +164,36 @@ public class LocationService {
         return cellRepository.save(cell);
     }
 
+    @Transactional
+    public Cell updateCell(Long id, Cell cellDetails) {
+        Cell cell = getCellById(id);
+        cell.setName(cellDetails.getName());
+        cell.setCode(cellDetails.getCode());
+        if (cellDetails.getSector() != null && cellDetails.getSector().getId() != null) {
+            Sector sector = sectorRepository.findById(cellDetails.getSector().getId())
+                    .orElseThrow(() -> new RuntimeException("Sector not found"));
+            cell.setSector(sector);
+        }
+        return cellRepository.save(cell);
+    }
+
+    @Transactional
+    public void deleteCell(Long id) {
+        cellRepository.deleteById(id);
+    }
+
     // Village CRUD
     public List<Village> getAllVillages() {
-        return villageRepository.findAll();
+        return villageRepository.findAllWithCell();
     }
 
     public Village getVillageById(Long id) {
         return villageRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Village not found"));
+    }
+
+    public List<Village> findByCellCode(String cellCode) {
+        return villageRepository.findByCellCode(cellCode);
     }
 
     @Transactional
@@ -144,6 +202,24 @@ public class LocationService {
                 .orElseThrow(() -> new RuntimeException("Cell not found"));
         village.setCell(cell);
         return villageRepository.save(village);
+    }
+
+    @Transactional
+    public Village updateVillage(Long id, Village villageDetails) {
+        Village village = getVillageById(id);
+        village.setName(villageDetails.getName());
+        village.setCode(villageDetails.getCode());
+        if (villageDetails.getCell() != null && villageDetails.getCell().getId() != null) {
+            Cell cell = cellRepository.findById(villageDetails.getCell().getId())
+                    .orElseThrow(() -> new RuntimeException("Cell not found"));
+            village.setCell(cell);
+        }
+        return villageRepository.save(village);
+    }
+
+    @Transactional
+    public void deleteVillage(Long id) {
+        villageRepository.deleteById(id);
     }
 }
 

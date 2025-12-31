@@ -15,3 +15,5 @@ public interface OtpTokenRepository extends JpaRepository<OtpToken, UUID> {
 
 
 
+
+

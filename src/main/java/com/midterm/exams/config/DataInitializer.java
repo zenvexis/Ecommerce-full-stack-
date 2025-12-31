@@ -36,8 +36,8 @@ public class DataInitializer {
             // Create default admin user
             User admin = new User();
             admin.setUsername("admin");
-            admin.setEmail("muhirehillary720@gmail.com");
-            admin.setPassword(passwordEncoder.encode("hilary23"));
+            admin.setEmail("mugabekng@gmail.com");
+            admin.setPassword(passwordEncoder.encode("GDAuca@123!"));
             admin.setFirstName("Default");
             admin.setLastName("Admin");
             admin.setEnabled(true);
@@ -48,6 +48,8 @@ public class DataInitializer {
         };
     }
 }
+
+
 
 
 

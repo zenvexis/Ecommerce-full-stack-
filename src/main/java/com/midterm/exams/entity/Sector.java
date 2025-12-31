@@ -1,6 +1,6 @@
 package com.midterm.exams.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -26,10 +26,11 @@ public class Sector {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "district_id", nullable = false)
-    @JsonIgnore
+    @JsonIgnoreProperties({"district", "sectors", "cells", "hibernateLazyInitializer", "handler"})
     private District district;
 
     @OneToMany(mappedBy = "sector", cascade = CascadeType.ALL)
+    @JsonIgnoreProperties({"sector", "villages"})
     private List<Cell> cells;
 }
 

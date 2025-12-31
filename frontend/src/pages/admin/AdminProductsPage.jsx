@@ -34,17 +34,8 @@ export default function AdminProductsPage() {
     load().catch(() => {})
   }, [authAxios, page, size])
 
-  const filtered =
-    filter.trim().length === 0
-      ? data.content
-      : data.content.filter((p) => {
-          const term = filter.toLowerCase()
-          return (
-            p.name?.toLowerCase().includes(term) ||
-            p.description?.toLowerCase().includes(term) ||
-            String(p.price).includes(term)
-          )
-        })
+  // Filtering is now handled by PaginatedTable component
+  const tableRows = data.content
 
   const handleEdit = (product) => {
     setEditing(product)
@@ -284,7 +275,7 @@ export default function AdminProductsPage() {
             ),
           },
         ]}
-        rows={filtered}
+        rows={tableRows}
         page={page}
         size={size}
         totalElements={data.totalElements}

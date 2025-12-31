@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import classNames from 'classnames'
+import { filterTableRows } from '../../utils/tableSearch'
 
 export default function PaginatedTable({
   columns,
@@ -10,27 +12,64 @@ export default function PaginatedTable({
   globalFilter,
   onGlobalFilterChange,
 }) {
-  const totalPages = Math.max(1, Math.ceil((totalElements ?? rows.length) / size))
-
+  // Filter rows based on search term across all columns
+  const filteredRows = filterTableRows(rows, columns, globalFilter || '')
+  
+  // Calculate pagination for filtered results
+  const effectiveTotalElements = filteredRows.length
+  const effectiveTotalPages = Math.max(1, Math.ceil(effectiveTotalElements / size))
+  const pageStart = page * size
+  const paginatedRows = filteredRows.slice(pageStart, pageStart + size)
+  
+  // Reset to first page if current page is out of bounds after filtering
+  useEffect(() => {
+    if (page >= effectiveTotalPages && effectiveTotalPages > 0) {
+      onPageChange(0)
+    }
+  }, [page, effectiveTotalPages, onPageChange])
+  
   const handlePrev = () => {
     if (page > 0) onPageChange(page - 1)
   }
 
   const handleNext = () => {
-    if (page < totalPages - 1) onPageChange(page + 1)
+    if (page < effectiveTotalPages - 1) onPageChange(page + 1)
   }
 
   return (
     <div className="table-wrapper">
       <div className="table-toolbar">
         {onGlobalFilterChange && (
-          <input
-            type="search"
-            className="input"
-            placeholder="Search in table..."
-            value={globalFilter}
-            onChange={(e) => onGlobalFilterChange(e.target.value)}
-          />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%' }}>
+            <div style={{ position: 'relative', flex: 1, maxWidth: '400px' }}>
+              <input
+                type="search"
+                className="input"
+                placeholder="Search all columns (ID, name, status, etc.)..."
+                value={globalFilter || ''}
+                onChange={(e) => onGlobalFilterChange(e.target.value)}
+                style={{ paddingLeft: '2.5rem' }}
+              />
+              <div style={{
+                position: 'absolute',
+                left: '0.75rem',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                color: 'var(--text-muted)',
+                pointerEvents: 'none'
+              }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.35-4.35"></path>
+                </svg>
+              </div>
+            </div>
+            {globalFilter && (
+              <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                {filteredRows.length} result{filteredRows.length !== 1 ? 's' : ''}
+              </span>
+            )}
+          </div>
         )}
       </div>
       <table className="data-table">
@@ -42,14 +81,16 @@ export default function PaginatedTable({
           </tr>
         </thead>
         <tbody>
-          {rows.length === 0 && (
+          {paginatedRows.length === 0 && (
             <tr>
-              <td colSpan={columns.length} className="empty-cell">
-                No data
+              <td colSpan={columns.length} className="empty-cell" style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                {globalFilter && filteredRows.length === 0 
+                  ? `No results found for "${globalFilter}"`
+                  : 'No data'}
               </td>
             </tr>
           )}
-          {rows.map((row) => (
+          {paginatedRows.map((row) => (
             <tr key={row.id ?? JSON.stringify(row)}>
               {columns.map((col) => (
                 <td key={col.key}>{col.render ? col.render(row[col.key], row) : row[col.key]}</td>
@@ -68,12 +109,13 @@ export default function PaginatedTable({
           Prev
         </button>
         <span className="pagination-info">
-          Page {page + 1} of {totalPages}
+          Page {Math.min(page + 1, effectiveTotalPages)} of {effectiveTotalPages} 
+          {effectiveTotalElements > 0 && ` (${effectiveTotalElements} ${effectiveTotalElements === 1 ? 'item' : 'items'})`}
         </span>
         <button
           type="button"
           className={classNames('btn', 'btn-outline')}
-          disabled={page >= totalPages - 1}
+          disabled={page >= effectiveTotalPages - 1}
           onClick={handleNext}
         >
           Next
@@ -82,6 +124,8 @@ export default function PaginatedTable({
     </div>
   )
 }
+
+
 
 
 

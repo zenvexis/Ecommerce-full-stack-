@@ -1,5 +1,6 @@
 package com.midterm.exams.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -24,6 +25,7 @@ public class Province {
     private String name;
 
     @OneToMany(mappedBy = "province", cascade = CascadeType.ALL)
+    @JsonIgnoreProperties({"province", "sectors"})
     private List<District> districts;
 }
 

@@ -1,6 +1,7 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { useCart } from '../../cart/CartContext'
+import GlobalSearchBar from '../common/GlobalSearchBar'
 
 export default function Navbar() {
   const { user, logout } = useAuth()
@@ -31,6 +32,9 @@ export default function Navbar() {
         </nav>
       </div>
       <div className="navbar-right">
+        <div style={{ flex: 1, maxWidth: '600px', margin: '0 1.5rem' }}>
+          <GlobalSearchBar />
+        </div>
         <NavLink to="/cart" className="cart-link">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="9" cy="21" r="1"></circle>
@@ -62,6 +66,8 @@ export default function Navbar() {
     </header>
   )
 }
+
+
 
 
 

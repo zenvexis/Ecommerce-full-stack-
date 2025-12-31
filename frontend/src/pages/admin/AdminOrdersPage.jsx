@@ -17,17 +17,8 @@ export default function AdminOrdersPage() {
     load().catch(() => { })
   }, [authAxios, page, size])
 
-  const filtered =
-    filter.trim().length === 0
-      ? data.content
-      : data.content.filter((o) => {
-        const term = filter.toLowerCase()
-        return (
-          String(o.id).includes(term) ||
-          o.status?.toLowerCase().includes(term) ||
-          String(o.totalAmount).includes(term)
-        )
-      })
+  // Filtering is now handled by PaginatedTable component
+  const tableRows = data.content
 
   return (
     <div>
@@ -99,7 +90,7 @@ export default function AdminOrdersPage() {
             )
           }
         ]}
-        rows={filtered}
+        rows={tableRows}
         page={page}
         size={size}
         totalElements={data.totalElements}
@@ -110,6 +101,8 @@ export default function AdminOrdersPage() {
     </div>
   )
 }
+
+
 
 
 

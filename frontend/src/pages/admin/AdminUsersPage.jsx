@@ -17,18 +17,8 @@ export default function AdminUsersPage() {
     load().catch(() => { })
   }, [authAxios, page, size])
 
-  const filtered =
-    filter.trim().length === 0
-      ? data.content
-      : data.content.filter((u) => {
-        const term = filter.toLowerCase()
-        return (
-          u.username?.toLowerCase().includes(term) ||
-          u.email?.toLowerCase().includes(term) ||
-          u.firstName?.toLowerCase().includes(term) ||
-          u.lastName?.toLowerCase().includes(term)
-        )
-      })
+  // Filtering is now handled by PaginatedTable component
+  const tableRows = data.content
 
   return (
     <div>
@@ -61,7 +51,7 @@ export default function AdminUsersPage() {
             )
           }
         ]}
-        rows={filtered}
+        rows={tableRows}
         page={page}
         size={size}
         totalElements={data.totalElements}
@@ -72,6 +62,8 @@ export default function AdminUsersPage() {
     </div>
   )
 }
+
+
 
 
 

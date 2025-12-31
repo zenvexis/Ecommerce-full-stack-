@@ -1,6 +1,6 @@
 package com.midterm.exams.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -24,7 +24,7 @@ public class Village {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cell_id", nullable = false)
-    @JsonIgnore
+    @JsonIgnoreProperties({"cell", "villages", "hibernateLazyInitializer", "handler"})
     private Cell cell;
 }
 

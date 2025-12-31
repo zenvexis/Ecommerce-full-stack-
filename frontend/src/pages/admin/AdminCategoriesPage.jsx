@@ -21,16 +21,8 @@ export default function AdminCategoriesPage() {
     load().catch(() => { })
   }, [])
 
-  const filtered =
-    filter.trim().length === 0
-      ? categories
-      : categories.filter((c) => {
-        const term = filter.toLowerCase()
-        return c.name?.toLowerCase().includes(term) || c.description?.toLowerCase().includes(term)
-      })
-
-  const pageStart = page * size
-  const pageRows = filtered.slice(pageStart, pageStart + size)
+  // Filtering and pagination are now handled by PaginatedTable component
+  const tableRows = categories
 
   const handleEdit = (cat) => {
     setEditing(cat)
@@ -135,10 +127,10 @@ export default function AdminCategoriesPage() {
 
       <PaginatedTable
         columns={columns}
-        rows={pageRows}
+        rows={tableRows}
         page={page}
         size={size}
-        totalElements={filtered.length}
+        totalElements={categories.length}
         onPageChange={setPage}
         globalFilter={filter}
         onGlobalFilterChange={setFilter}
@@ -146,6 +138,8 @@ export default function AdminCategoriesPage() {
     </div>
   )
 }
+
+
 
 
 

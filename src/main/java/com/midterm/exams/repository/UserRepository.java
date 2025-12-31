@@ -52,6 +52,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findAllByOrderByFirstNameAsc();
     List<User> findAllByOrderByLastNameDesc();
     List<User> findAllByOrderByCreatedAtDesc();
+    
+    // Search methods
+    List<User> findByUsernameContainingIgnoreCase(String username);
+    List<User> findByEmailContainingIgnoreCase(String email);
+    List<User> findByFirstNameContainingIgnoreCase(String firstName);
+    List<User> findByLastNameContainingIgnoreCase(String lastName);
 }
 
 

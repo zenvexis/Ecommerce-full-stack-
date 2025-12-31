@@ -24,8 +24,17 @@ export default function LoginPage() {
       addToast('OTP sent to your email', 'success')
       navigate('/verify-otp', { state: { from: location.state?.from } })
     } catch (err) {
-      const msg = err.response?.data || 'Login failed'
-      addToast(msg, 'error')
+      // Extract error message - could be from response.data (string) or err.message
+      let errorMsg = 'Login failed'
+      if (err.response?.data) {
+        errorMsg = typeof err.response.data === 'string' 
+          ? err.response.data 
+          : err.response.data.message || JSON.stringify(err.response.data)
+      } else if (err.message) {
+        errorMsg = err.message
+      }
+      addToast(errorMsg, 'error')
+      console.error('Login error:', err)
     } finally {
       setIsLoading(false)
     }
@@ -80,6 +89,8 @@ export default function LoginPage() {
     </div>
   )
 }
+
+
 
 
 

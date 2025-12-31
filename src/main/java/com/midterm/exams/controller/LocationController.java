@@ -80,7 +80,15 @@ public class LocationController {
 
     @GetMapping("/districts/province/{provinceCode}")
     public ResponseEntity<List<District>> getDistrictsByProvince(@PathVariable String provinceCode) {
-        return ResponseEntity.ok(locationService.findByProvinceCode(provinceCode));
+        try {
+            if (provinceCode == null || provinceCode.trim().isEmpty()) {
+                return ResponseEntity.badRequest().build();
+            }
+            List<District> districts = locationService.findByProvinceCode(provinceCode.trim());
+            return ResponseEntity.ok(districts);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
     @PostMapping("/districts")
@@ -90,6 +98,26 @@ public class LocationController {
             return ResponseEntity.status(201).body(created);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PutMapping("/districts/{id}")
+    public ResponseEntity<?> updateDistrict(@PathVariable Long id, @RequestBody District district) {
+        try {
+            District updated = locationService.updateDistrict(id, district);
+            return ResponseEntity.ok(updated);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(404).body(e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/districts/{id}")
+    public ResponseEntity<Void> deleteDistrict(@PathVariable Long id) {
+        try {
+            locationService.deleteDistrict(id);
+            return ResponseEntity.noContent().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
         }
     }
 
@@ -111,7 +139,15 @@ public class LocationController {
 
     @GetMapping("/sectors/district/{districtCode}")
     public ResponseEntity<List<Sector>> getSectorsByDistrict(@PathVariable String districtCode) {
-        return ResponseEntity.ok(locationService.findByDistrictCode(districtCode));
+        try {
+            if (districtCode == null || districtCode.trim().isEmpty()) {
+                return ResponseEntity.badRequest().build();
+            }
+            List<Sector> sectors = locationService.findByDistrictCode(districtCode.trim());
+            return ResponseEntity.ok(sectors);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
     @PostMapping("/sectors")
@@ -121,6 +157,26 @@ public class LocationController {
             return ResponseEntity.status(201).body(created);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PutMapping("/sectors/{id}")
+    public ResponseEntity<?> updateSector(@PathVariable Long id, @RequestBody Sector sector) {
+        try {
+            Sector updated = locationService.updateSector(id, sector);
+            return ResponseEntity.ok(updated);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(404).body(e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/sectors/{id}")
+    public ResponseEntity<Void> deleteSector(@PathVariable Long id) {
+        try {
+            locationService.deleteSector(id);
+            return ResponseEntity.noContent().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
         }
     }
 
@@ -140,6 +196,19 @@ public class LocationController {
         }
     }
 
+    @GetMapping("/cells/sector/{sectorCode}")
+    public ResponseEntity<List<Cell>> getCellsBySector(@PathVariable String sectorCode) {
+        try {
+            if (sectorCode == null || sectorCode.trim().isEmpty()) {
+                return ResponseEntity.badRequest().build();
+            }
+            List<Cell> cells = locationService.findBySectorCode(sectorCode.trim());
+            return ResponseEntity.ok(cells);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
     @PostMapping("/cells")
     public ResponseEntity<?> createCell(@RequestBody Cell cell) {
         try {
@@ -147,6 +216,26 @@ public class LocationController {
             return ResponseEntity.status(201).body(created);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PutMapping("/cells/{id}")
+    public ResponseEntity<?> updateCell(@PathVariable Long id, @RequestBody Cell cell) {
+        try {
+            Cell updated = locationService.updateCell(id, cell);
+            return ResponseEntity.ok(updated);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(404).body(e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/cells/{id}")
+    public ResponseEntity<Void> deleteCell(@PathVariable Long id) {
+        try {
+            locationService.deleteCell(id);
+            return ResponseEntity.noContent().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
         }
     }
 
@@ -166,6 +255,19 @@ public class LocationController {
         }
     }
 
+    @GetMapping("/villages/cell/{cellCode}")
+    public ResponseEntity<List<Village>> getVillagesByCell(@PathVariable String cellCode) {
+        try {
+            if (cellCode == null || cellCode.trim().isEmpty()) {
+                return ResponseEntity.badRequest().build();
+            }
+            List<Village> villages = locationService.findByCellCode(cellCode.trim());
+            return ResponseEntity.ok(villages);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
     @PostMapping("/villages")
     public ResponseEntity<?> createVillage(@RequestBody Village village) {
         try {
@@ -173,6 +275,26 @@ public class LocationController {
             return ResponseEntity.status(201).body(created);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PutMapping("/villages/{id}")
+    public ResponseEntity<?> updateVillage(@PathVariable Long id, @RequestBody Village village) {
+        try {
+            Village updated = locationService.updateVillage(id, village);
+            return ResponseEntity.ok(updated);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(404).body(e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/villages/{id}")
+    public ResponseEntity<Void> deleteVillage(@PathVariable Long id) {
+        try {
+            locationService.deleteVillage(id);
+            return ResponseEntity.noContent().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
         }
     }
 }

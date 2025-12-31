@@ -66,6 +66,10 @@ export function AuthProvider({ children }) {
       const res = await axios.post(`${API_BASE}/api/auth/login`, { username, password })
       setOtpChallenge({ ...res.data, type: 'login', username })
       return res.data
+    } catch (error) {
+      // Extract error message from response
+      const errorMessage = error.response?.data || error.message || 'Login failed. Please check your credentials.'
+      throw new Error(errorMessage)
     } finally {
       setLoading(false)
     }
@@ -141,6 +145,8 @@ export function useAuth() {
   if (!ctx) throw new Error('useAuth must be used within AuthProvider')
   return ctx
 }
+
+
 
 
 

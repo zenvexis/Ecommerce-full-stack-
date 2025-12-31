@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { useToast } from '../../context/ToastContext'
+import LocationDropdown from '../../components/common/LocationDropdown'
 
 export default function RegisterPage() {
   const { register } = useAuth()
@@ -15,6 +16,7 @@ export default function RegisterPage() {
     firstName: '',
     lastName: '',
     phoneNumber: '',
+    villageId: null,
   })
   const [isLoading, setIsLoading] = useState(false)
 
@@ -89,6 +91,18 @@ export default function RegisterPage() {
           onChange={handleChange}
         />
 
+        <div>
+          <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem', fontWeight: 500 }}>
+            Location *
+          </label>
+          <LocationDropdown
+            value={form.villageId ? { villageId: form.villageId } : null}
+            onChange={(location) => {
+              setForm((f) => ({ ...f, villageId: location?.villageId || null }))
+            }}
+          />
+        </div>
+
         <input
           className="input"
           name="password"
@@ -99,7 +113,7 @@ export default function RegisterPage() {
           required
         />
 
-        <button type="submit" className="btn btn-primary" disabled={isLoading}>
+        <button type="submit" className="btn btn-primary" disabled={isLoading || !form.villageId}>
           {isLoading ? 'Creating Account...' : 'Register'}
         </button>
 
@@ -113,6 +127,8 @@ export default function RegisterPage() {
     </div>
   )
 }
+
+
 
 
 

@@ -16,6 +16,7 @@ import AdminUsersPage from './pages/admin/AdminUsersPage'
 import AdminCategoriesPage from './pages/admin/AdminCategoriesPage'
 import AdminProductsPage from './pages/admin/AdminProductsPage'
 import AdminOrdersPage from './pages/admin/AdminOrdersPage'
+import AdminLocationsPage from './pages/admin/AdminLocationsPage'
 import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import VerifyOtpPage from './pages/auth/VerifyOtpPage'
@@ -72,6 +73,7 @@ function App() {
                   <Route path="users" element={<AdminUsersPage />} />
                   <Route path="products" element={<AdminProductsPage />} />
                   <Route path="orders" element={<AdminOrdersPage />} />
+                  <Route path="locations" element={<AdminLocationsPage />} />
                 </Route>
 
                 {/* Fallback */}

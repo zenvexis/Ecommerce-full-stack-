@@ -61,6 +61,14 @@ public class SecurityConfig {
                         // Allow public GET access to view products and categories
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/products/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/categories/**").permitAll()
+                        // Allow public access to global search
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/search/**").permitAll()
+                        // Allow public GET access to location data (for registration dropdown)
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/locations/**").permitAll()
+                        // Require admin authentication for location modifications
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/locations/**").hasRole("ADMIN")
+                        .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/locations/**").hasRole("ADMIN")
+                        .requestMatchers(org.springframework.http.HttpMethod.DELETE, "/api/locations/**").hasRole("ADMIN")
                         // Allow public access to uploaded images
                         .requestMatchers("/uploads/**").permitAll()
                         // Allow authenticated users (admin) to upload product images
@@ -77,10 +85,17 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        // Allow common Vite dev server ports and production origins
+        configuration.setAllowedOrigins(List.of(
+            "http://localhost:5173",  // Vite default
+            "http://localhost:3000",   // Alternative port
+            "http://localhost:5174",   // Vite alternative
+            "http://127.0.0.1:5173"    // Localhost alternative
+        ));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Requested-With"));
         configuration.setAllowCredentials(true);
+        configuration.setMaxAge(3600L); // Cache preflight for 1 hour
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
